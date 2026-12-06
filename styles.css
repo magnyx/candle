@@ -343,12 +343,15 @@ input {
   padding: 28px 10px 16px;
   border-radius: 10px;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(120, 70, 90, 0.22), rgba(0,0,0,0) 70%),
-    linear-gradient(180deg, #5a3f47 0%, #3a2830 28%, #2a1e26 62%, #1e161b 100%);
-  border: 1px solid #6a5258;
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(120, 70, 90, 0.18), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, rgba(45, 28, 24, 0.40) 0%, rgba(28, 18, 14, 0.30) 40%, rgba(18, 12, 10, 0.45) 100%),
+    url('images/oak-wood-pattern.jpg');
+  background-size: auto, auto, 320px auto;
+  background-repeat: no-repeat, no-repeat, repeat;
+  border: 1px solid #6a4f45;
   box-shadow:
     0 22px 28px rgba(0,0,0,0.38),
-    0 2px 0 rgba(90, 65, 72, 0.9),
+    0 2px 0 rgba(90, 65, 58, 0.9),
     inset 0 1px 0 rgba(255, 220, 190, 0.10);
 }
 
@@ -992,8 +995,11 @@ html[data-theme="daylight"] .time { color: #4a3a2f; }
 html[data-theme="daylight"] .title { color: #3a2f2a; }
 html[data-theme="daylight"] .table-plane {
   background:
-    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(180, 140, 110, 0.18), rgba(0,0,0,0) 70%),
-    linear-gradient(180deg, #d8c8b4 0%, #cdb99f 28%, #bea98d 62%, #b39c81 100%);
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(255, 240, 220, 0.18), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, rgba(235,220,200,0.42) 0%, rgba(210,190,165,0.38) 100%),
+    url('images/oak-wood-pattern.jpg');
+  background-size: auto, auto, 320px auto;
+  background-repeat: no-repeat, no-repeat, repeat;
   border-color: #b7a189;
   box-shadow: 0 22px 28px rgba(90,70,50,0.18), 0 2px 0 rgba(140,120,100,0.7), inset 0 1px 0 rgba(255,255,245,0.5);
 }
@@ -1028,8 +1034,11 @@ html[data-theme="nighttime"] .intention-input::placeholder { color: #6f7f92; }
 html[data-theme="nighttime"] .time { color: #e6edf5; }
 html[data-theme="nighttime"] .table-plane {
   background:
-    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(80, 110, 160, 0.16), rgba(0,0,0,0) 70%),
-    linear-gradient(180deg, #364152 0%, #252f3d 28%, #1b2330 62%, #141a24 100%);
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(80, 110, 160, 0.12), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, rgba(20,30,45,0.55) 0%, rgba(10,15,25,0.62) 100%),
+    url('images/oak-wood-pattern.jpg');
+  background-size: auto, auto, 320px auto;
+  background-repeat: no-repeat, no-repeat, repeat;
   border-color: #46556a;
   box-shadow: 0 22px 28px rgba(0,0,0,0.42), 0 2px 0 rgba(70,85,110,0.9), inset 0 1px 0 rgba(200,220,255,0.08);
 }

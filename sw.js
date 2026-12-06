@@ -1,5 +1,5 @@
 /* Candle PWA service worker - offline-first */
-const CACHE_NAME = 'candle-session-v17';
+const CACHE_NAME = 'candle-session-v18';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './images/diamante-azul-2.jpg'
+  './images/diamante-azul-2.jpg',
+  './images/oak-wood-pattern.jpg'
 ];
 
 self.addEventListener('install', (event) => {
