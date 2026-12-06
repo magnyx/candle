@@ -4,11 +4,11 @@
   // --- Config ---
   const DURATIONS = [15, 30, 45, 60];
   const DEFAULT_MINUTES = 60;
-  const STORAGE_KEY = 'candle-ritual-v1';
+  const STORAGE_KEY = 'candle-session-v1';
   const MIN_WAX_RATIO = 0.10; // small stub left when fully burned
-  const WAX_TOP_Y = 118;
+  const WAX_TOP_Y = 10;
   const WAX_BOTTOM_Y = 286;
-  const BURN_TRAVEL = WAX_BOTTOM_Y - WAX_TOP_Y; // 168
+  const BURN_TRAVEL = WAX_BOTTOM_Y - WAX_TOP_Y; // 276
 
   const TAROT_DECK = [
     { numeral: '0',    symbol: '🌿', name: 'The Fool',           meaning: 'A fresh start is calling.' },
@@ -52,10 +52,22 @@
   const tarotCards = Array.from(document.querySelectorAll('.tarot-card'));
   const tarotHint = document.getElementById('tarotHint');
   const reshuffleBtn = document.getElementById('reshuffleBtn');
-  const durationToggle = document.getElementById('durationToggle');
-  const durationsPanel = document.getElementById('durationsPanel');
-  const durationValue = document.getElementById('durationValue');
   const altarSpots = Array.from(document.querySelectorAll('.altar-spot'));
+  const cardFocus = document.getElementById('cardFocus');
+  const cardFocusBackdrop = document.getElementById('cardFocusBackdrop');
+  const focusNumeral = document.getElementById('focusNumeral');
+  const focusSymbol = document.getElementById('focusSymbol');
+  const focusName = document.getElementById('focusName');
+  const focusMeaning = document.getElementById('focusMeaning');
+  const focusPutBack = document.getElementById('focusPutBack');
+  const focusFlipDown = document.getElementById('focusFlipDown');
+  const configBtn = document.getElementById('configBtn');
+  const configPanel = document.getElementById('configPanel');
+  const configBackdrop = document.getElementById('configBackdrop');
+  const configClose = document.getElementById('configClose');
+  const themeOptions = Array.from(document.querySelectorAll('[data-theme]'));
+  const candleColorOptions = Array.from(document.querySelectorAll('[data-candle-color]'));
+  const deckThemeOptions = Array.from(document.querySelectorAll('[data-deck-theme]'));
 
   // --- State ---
   let state = {
@@ -70,13 +82,16 @@
       { revealed: false, cardIndex: null },
       { revealed: false, cardIndex: null }
     ],
-    spots: [0, 1] // indexes into ALTAR_ITEMS
+    spots: [0, 1], // indexes into ALTAR_ITEMS
+    theme: 'obscure',
+    candleColor: 'ivory',
+    deckTheme: 'classic'
   };
 
   let tickTimer = null;
   let wakeLock = null;
   let audioCtx = null;
-  let pickedCards = [false, false, false];
+  let focusedCardIndex = null;
 
   // --- Utilities ---
   function clamp(n, min, max) {
@@ -104,7 +119,10 @@
         selectedMinutes: state.selectedMinutes,
         intention: state.intention,
         tarot: state.tarot,
-        spots: state.spots
+        spots: state.spots,
+        theme: state.theme,
+        candleColor: state.candleColor,
+        deckTheme: state.deckTheme
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (_) {
@@ -138,7 +156,7 @@
           const cardIndex = (typeof t.cardIndex === 'number' && t.cardIndex >= 0 && t.cardIndex < TAROT_DECK.length)
             ? t.cardIndex : null;
           const revealed = Boolean(t.revealed) && cardIndex !== null;
-          return { revealed, cardIndex: revealed ? cardIndex : null };
+          return { revealed, cardIndex: cardIndex };
         });
       }
 
@@ -149,6 +167,10 @@
           return i === 0 ? 0 : 1;
         });
       }
+
+      if (typeof data.theme === 'string') state.theme = data.theme;
+      if (typeof data.candleColor === 'string') state.candleColor = data.candleColor;
+      if (typeof data.deckTheme === 'string') state.deckTheme = data.deckTheme;
 
       // Normalize restored timer state
       if (state.status === 'running') {
@@ -390,7 +412,7 @@
       { revealed: false, cardIndex: null },
       { revealed: false, cardIndex: null }
     ];
-    pickedCards = [false, false, false];
+    closeCardFocus();
     saveState();
     renderTarot();
     vibrateTap();
@@ -402,9 +424,8 @@
     tarotCards.forEach((cardEl, i) => {
       const cardState = state.tarot[i];
       const revealed = cardState && cardState.revealed && typeof cardState.cardIndex === 'number';
-      const picked = Boolean(pickedCards[i]) && revealed;
       cardEl.classList.toggle('revealed', revealed);
-      cardEl.classList.toggle('picked', picked);
+      cardEl.classList.remove('picked');
       cardEl.setAttribute('aria-pressed', revealed ? 'true' : 'false');
 
       const numeralEl = document.getElementById('cardNumeral' + i);
@@ -418,30 +439,62 @@
         symbolEl.textContent = card.symbol;
         nameEl.textContent = card.name;
         meaningEl.textContent = card.meaning;
-        cardEl.setAttribute('aria-label', 'Tarot card: ' + card.name + '. ' + card.meaning + (picked ? '. Tap to place back on the table.' : '. Tap to pick up and read.'));
-        cardEl.disabled = false;
+        cardEl.setAttribute('aria-label', 'Tarot card: ' + card.name + '. Tap to view.');
       } else {
         numeralEl.textContent = '';
         symbolEl.textContent = '';
         nameEl.textContent = '';
         meaningEl.textContent = '';
         cardEl.setAttribute('aria-label', 'Tarot card ' + (i + 1) + ', face down. Tap to reveal.');
-        cardEl.disabled = false;
       }
+      cardEl.disabled = false;
     });
 
     const revealedCount = state.tarot.filter((t) => t.revealed).length;
     if (revealedCount === 0) {
       tarotHint.textContent = 'Tap a card to reveal a message.';
     } else if (revealedCount < 3) {
-      tarotHint.textContent = 'Your cards are set. Tap one to read it, or reshuffle the deck.';
+      tarotHint.textContent = 'Tap a card to read it. You can turn it face down again anytime.';
     } else {
-      tarotHint.textContent = 'Your reading is set. Tap a card to read it, or reshuffle.';
+      tarotHint.textContent = 'Tap a card to read it. You can turn it face down again anytime.';
     }
 
-    const anyPicked = pickedCards.some((p, idx) => p && state.tarot[idx] && state.tarot[idx].revealed);
     const scene = document.querySelector('.scene-3d');
-    if (scene) scene.classList.toggle('has-picked', anyPicked);
+    if (scene) scene.classList.remove('has-picked');
+  }
+
+  function openCardFocus(index) {
+    const cardState = state.tarot[index];
+    if (!cardState || typeof cardState.cardIndex !== 'number') return;
+    const card = TAROT_DECK[cardState.cardIndex];
+    if (!card) return;
+    focusedCardIndex = index;
+    focusNumeral.textContent = card.numeral;
+    focusSymbol.textContent = card.symbol;
+    focusName.textContent = card.name;
+    focusMeaning.textContent = card.meaning;
+    cardFocus.hidden = false;
+    cardFocus.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeCardFocus() {
+    focusedCardIndex = null;
+    cardFocus.hidden = true;
+    cardFocus.setAttribute('aria-hidden', 'true');
+  }
+
+  function flipFocusedCardDown() {
+    if (focusedCardIndex === null) return;
+    const cardState = state.tarot[focusedCardIndex];
+    if (!cardState) return;
+    // Flip face down for aesthetics, but keep cardIndex so the same card returns
+    cardState.revealed = false;
+    ensureAudio();
+    saveState();
+    renderTarot();
+    closeCardFocus();
+    vibrateTap();
+    playSoftClick();
   }
 
   function handleTarotClick(index) {
@@ -450,37 +503,60 @@
 
     ensureAudio();
 
-    // If already revealed: toggle picked-up/read position only (card identity stays the same)
-    if (cardState.revealed) {
-      pickedCards[index] = !pickedCards[index];
+    // If already revealed: open full-focus view
+    if (cardState.revealed && typeof cardState.cardIndex === 'number') {
+      openCardFocus(index);
       vibrateTap();
       playSoftClick();
-      renderTarot();
       return;
     }
 
-    // Reveal a random card, avoiding ones already revealed on the table
-    const used = new Set(
-      state.tarot
-        .filter((t, i) => i !== index && t.revealed && typeof t.cardIndex === 'number')
-        .map((t) => t.cardIndex)
-    );
-    const newIndex = getRandomCardIndexExcluding(used);
-    cardState.cardIndex = newIndex;
+    // Face down: if it already has a cardIndex (flipped down before), keep same card
+    let newIndex = cardState.cardIndex;
+    if (typeof newIndex !== 'number') {
+      const used = new Set(
+        state.tarot
+          .filter((t, i) => i !== index && typeof t.cardIndex === 'number')
+          .map((t) => t.cardIndex)
+      );
+      newIndex = getRandomCardIndexExcluding(used);
+      cardState.cardIndex = newIndex;
+    }
+
     cardState.revealed = true;
-    pickedCards[index] = true; // pick up to read when revealed
     vibrateTap();
     playSoftClick();
-
     saveState();
     renderTarot();
+    openCardFocus(index);
+  }
+
+  // --- Settings / config ---
+  function applySettings() {
+    document.documentElement.setAttribute('data-theme', state.theme || 'obscure');
+    document.documentElement.setAttribute('data-candle-color', state.candleColor || 'ivory');
+    document.documentElement.setAttribute('data-deck-theme', state.deckTheme || 'classic');
+
+    themeOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-theme') === state.theme));
+    candleColorOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-candle-color') === state.candleColor));
+    deckThemeOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-deck-theme') === state.deckTheme));
+  }
+
+  function openConfig() {
+    configPanel.hidden = false;
+    configBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closeConfig() {
+    configPanel.hidden = true;
+    configBtn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleConfig() {
+    if (configPanel.hidden) openConfig(); else closeConfig();
   }
 
   // --- UI render ---
   function renderDuration() {
-    durationValue.textContent = state.selectedMinutes + ' min';
     const locked = state.status === 'running' || state.status === 'paused';
-    durationToggle.disabled = locked;
     chips.forEach((chip) => {
       const mins = Number(chip.getAttribute('data-minutes'));
       const selected = mins === state.selectedMinutes;
@@ -488,10 +564,6 @@
       chip.disabled = locked;
       chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
-    if (locked) {
-      durationsPanel.hidden = true;
-      durationToggle.setAttribute('aria-expanded', 'false');
-    }
   }
 
   function render() {
@@ -517,7 +589,7 @@
       mainBtn.textContent = 'Light again';
       resetBtn.hidden = false;
       resetBtn.textContent = 'Reset';
-      setStatusText('The candle has burned down. Your ritual is complete.');
+      setStatusText('The candle has burned down. Your session is complete.');
     }
 
     renderCandle();
@@ -568,8 +640,6 @@
     state.status = 'idle';
     state.endTime = null;
     hideSmoke();
-    durationsPanel.hidden = true;
-    durationToggle.setAttribute('aria-expanded', 'false');
     saveState();
     render();
   }
@@ -672,11 +742,32 @@
       });
     });
 
-    durationToggle.addEventListener('click', () => {
-      if (state.status === 'running' || state.status === 'paused') return;
-      const expanded = durationToggle.getAttribute('aria-expanded') === 'true';
-      durationToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      durationsPanel.hidden = expanded;
+    configBtn.addEventListener('click', toggleConfig);
+    configClose.addEventListener('click', closeConfig);
+    configBackdrop.addEventListener('click', closeConfig);
+
+    themeOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.getAttribute('data-theme') || 'obscure';
+        saveState();
+        applySettings();
+      });
+    });
+
+    candleColorOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.candleColor = btn.getAttribute('data-candle-color') || 'ivory';
+        saveState();
+        applySettings();
+      });
+    });
+
+    deckThemeOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.deckTheme = btn.getAttribute('data-deck-theme') || 'classic';
+        saveState();
+        applySettings();
+      });
     });
 
     intentionInput.addEventListener('input', handleIntentionInput);
@@ -687,6 +778,10 @@
     });
 
     reshuffleBtn.addEventListener('click', reshuffleCards);
+
+    cardFocusBackdrop.addEventListener('click', closeCardFocus);
+    focusPutBack.addEventListener('click', closeCardFocus);
+    focusFlipDown.addEventListener('click', flipFocusedCardDown);
 
     altarSpots.forEach((spotEl, index) => {
       spotEl.addEventListener('click', () => handleSpotClick(index));
@@ -722,6 +817,7 @@
     renderIntention();
     renderSpots();
     renderTarot();
+    applySettings();
 
     if (wasRestored && state.status === 'running') {
       const left = state.endTime - Date.now();

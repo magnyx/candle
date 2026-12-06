@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#1a141a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Candle Ritual">
+  <meta name="apple-mobile-web-app-title" content="Candle Session">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="A small witchy candle ritual. Set an intention, let it burn, and draw a card.">
-  <title>Candle Ritual</title>
+  <meta name="description" content="A small witchy candle session. Set an intention, let it burn, and draw a card.">
+  <title>Candle Session</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -29,19 +29,29 @@
 
   <main class="app">
     <header class="header">
-      <p class="eyebrow">✦ a little ritual ✦</p>
+      <p class="eyebrow">✦ a little session ✦</p>
       <label class="intention-wrap" for="intentionInput">
         <span class="intention-label">My intention</span>
         <input id="intentionInput" class="intention-input" type="text" maxlength="60" placeholder="Praying for peace..." autocomplete="off" spellcheck="false">
       </label>
     </header>
 
-    <section class="ritual-scene" aria-label="Candle and tarot">
+    <section class="session-scene" aria-label="Candle and tarot">
       <div class="scene-3d">
-        <div class="candle-area">
+
+        <div class="table-perspective">
+          <div class="table-plane">
+            <div class="table-plane-surface" aria-hidden="true"></div>
+
+            <div class="altar-row">
+              <button class="altar-spot" id="spotLeft" type="button" aria-label="Left altar spot. Tap to change item." data-spot="0">
+                <span class="altar-spot-item" id="spotItem0">🔮</span>
+                <span class="altar-spot-label" id="spotLabel0">crystal</span>
+              </button>
+              <div class="altar-center">
           <div class="candle-stage" aria-label="Candle timer">
             <div class="glow" id="glow" aria-hidden="true"></div>
-            <svg class="candle" id="candleSvg" viewBox="0 0 200 320" role="img" aria-label="A candle that burns down as time passes">
+            <svg class="candle" id="candleSvg" viewBox="0 -80 200 400" role="img" aria-label="A candle that burns down as time passes">
               <defs>
                 <linearGradient id="waxGrad" x1="0" x2="1" y1="0" y2="0">
                   <stop offset="0%" stop-color="#ddd0c2"/>
@@ -71,53 +81,38 @@
               </defs>
 
               <!-- plate (sits on the table) -->
-              <ellipse cx="100" cy="292" rx="72" ry="14" fill="#241c22"/>
-              <ellipse cx="100" cy="288" rx="68" ry="12" fill="#332831"/>
-              <ellipse cx="100" cy="286" rx="58" ry="8" fill="#443642" opacity="0.8"/>
-              <path d="M92 286 A8 8 0 1 0 108 286 A6 6 0 1 1 92 286 Z" fill="#6a5a62" opacity="0.5"/>
+              <ellipse cx="100" cy="292" rx="66" ry="13" fill="#241c22"/>
+              <ellipse cx="100" cy="288" rx="62" ry="11" fill="#332831"/>
+              <ellipse cx="100" cy="286" rx="52" ry="7" fill="#443642" opacity="0.8"/>
+              <path d="M93 286 A7 7 0 1 0 107 286 A5.5 5.5 0 1 1 93 286 Z" fill="#6a5a62" opacity="0.5"/>
 
               <!-- wax body (height/position updated by JS) -->
               <g id="waxGroup">
-                <path id="waxBody" d="M68 120 L68 276 Q68 286 100 286 Q132 286 132 276 L132 120 Q132 108 100 108 Q68 108 68 120 Z" fill="url(#waxGrad)"/>
-                <path id="waxHighlight" d="M68 120 L68 276 Q68 286 100 286 Q132 286 132 276 L132 120 Q132 108 100 108 Q68 108 68 120 Z" fill="url(#waxShade)"/>
-                <path d="M74 150 Q72 168 75 182 Q77 190 74 198" fill="none" stroke="#d6c8b8" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
-                <path d="M126 165 Q128 182 125 194 Q123 202 126 210" fill="none" stroke="#cfbea9" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
-                <ellipse id="waxTop" cx="100" cy="118" rx="32" ry="8" fill="#f4ece0"/>
-                <ellipse id="waxTopInner" cx="100" cy="120" rx="24" ry="5" fill="#ece0ce" opacity="0.8"/>
+                <path id="waxBody" d="M81 12 L81 276 Q81 286 100 286 Q119 286 119 276 L119 12 Q119 0 100 0 Q81 0 81 12 Z" fill="url(#waxGrad)"/>
+                <path id="waxHighlight" d="M81 12 L81 276 Q81 286 100 286 Q119 286 119 276 L119 12 Q119 0 100 0 Q81 0 81 12 Z" fill="url(#waxShade)"/>
+                <ellipse id="waxTop" cx="100" cy="10" rx="19" ry="6" fill="#f4ece0"/>
+                <ellipse id="waxTopInner" cx="100" cy="12" rx="14" ry="4" fill="#ece0ce" opacity="0.8"/>
               </g>
 
               <!-- wick + flame (moved by JS) -->
               <g id="flameGroup">
-                <line id="wick" x1="100" y1="118" x2="100" y2="98" stroke="#3b2f2f" stroke-width="2.4" stroke-linecap="round"/>
-                <g id="flame" class="flame">
-                  <ellipse cx="100" cy="88" rx="18" ry="22" fill="#ffb24a" opacity="0.25" filter="url(#glowBlur)"/>
-                  <path class="flame-outer" d="M100 52 C108 66 118 78 116 92 C114 106 108 114 100 118 C92 114 86 106 84 92 C82 78 92 66 100 52 Z" fill="url(#flameOuter)" filter="url(#flameBlur)"/>
-                  <path class="flame-inner" d="M100 72 C105 80 111 88 110 97 C109 106 105 111 100 114 C95 111 91 106 90 97 C89 88 95 80 100 72 Z" fill="url(#flameInner)"/>
-                  <ellipse cx="100" cy="105" rx="4" ry="6" fill="#9fd0ff" opacity="0.45"/>
-                </g>
-                <g id="smoke" class="smoke" aria-hidden="true">
-                  <path d="M100 100 C96 92 104 86 100 78 C96 70 104 64 100 56" fill="none" stroke="#b8b0b8" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M106 104 C110 96 102 90 106 82 C110 74 102 68 106 60" fill="none" stroke="#a8a0aa" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                <g transform="translate(0,-108)">
+                  <line id="wick" x1="100" y1="118" x2="100" y2="98" stroke="#3b2f2f" stroke-width="2.4" stroke-linecap="round"/>
+                  <g id="flame" class="flame">
+                    <ellipse cx="100" cy="88" rx="18" ry="22" fill="#ffb24a" opacity="0.25" filter="url(#glowBlur)"/>
+                    <path class="flame-outer" d="M100 52 C108 66 118 78 116 92 C114 106 108 114 100 118 C92 114 86 106 84 92 C82 78 92 66 100 52 Z" fill="url(#flameOuter)" filter="url(#flameBlur)"/>
+                    <path class="flame-inner" d="M100 72 C105 80 111 88 110 97 C109 106 105 111 100 114 C95 111 91 106 90 97 C89 88 95 80 100 72 Z" fill="url(#flameInner)"/>
+                    <ellipse cx="100" cy="105" rx="4" ry="6" fill="#9fd0ff" opacity="0.45"/>
+                  </g>
+                  <g id="smoke" class="smoke" aria-hidden="true">
+                    <path d="M100 100 C96 92 104 86 100 78 C96 70 104 64 100 56" fill="none" stroke="#b8b0b8" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M106 104 C110 96 102 90 106 82 C110 74 102 68 106 60" fill="none" stroke="#a8a0aa" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                  </g>
                 </g>
               </g>
             </svg>
-          </div>
 
-          <p class="time" id="timeDisplay" aria-live="polite">60:00</p>
-          <p class="status" id="statusText">Set an intention, then light the candle.</p>
-        </div>
-
-        <div class="table-perspective">
-          <div class="table-plane">
-            <div class="table-plane-surface" aria-hidden="true"></div>
-
-            <div class="altar-row">
-              <button class="altar-spot" id="spotLeft" type="button" aria-label="Left altar spot. Tap to change item." data-spot="0">
-                <span class="altar-spot-item" id="spotItem0">🔮</span>
-                <span class="altar-spot-label" id="spotLabel0">crystal</span>
-              </button>
-              <div class="altar-center" aria-hidden="true">
-                <span class="altar-candle-mark">·</span>
+              </div>
               </div>
               <button class="altar-spot" id="spotRight" type="button" aria-label="Right altar spot. Tap to change item." data-spot="1">
                 <span class="altar-spot-item" id="spotItem1">🪔</span>
@@ -222,6 +217,9 @@
           </div>
         </div>
         <p class="tarot-hint" id="tarotHint">Tap a card to reveal a message.</p>
+
+        <p class="time" id="timeDisplay" aria-live="polite">60:00</p>
+        <p class="status" id="statusText">Set an intention, then light the candle.</p>
       </div>
     </section>
 
@@ -230,24 +228,82 @@
       <button class="btn-ghost" id="resetBtn" type="button">Reset</button>
     </div>
 
-    <div class="duration-wrap">
-      <button class="duration-toggle" id="durationToggle" type="button" aria-expanded="false" aria-controls="durationsPanel">
-        <span class="duration-toggle-label">Duration</span>
-        <span class="duration-toggle-value" id="durationValue">60 min</span>
-        <span class="duration-toggle-caret" aria-hidden="true">▾</span>
-      </button>
-      <div class="durations-panel" id="durationsPanel" hidden>
-        <div class="durations" id="durations" aria-label="Duration">
-          <button class="chip" data-minutes="15" type="button">15 min</button>
-          <button class="chip" data-minutes="30" type="button">30 min</button>
-          <button class="chip" data-minutes="45" type="button">45 min</button>
-          <button class="chip selected" data-minutes="60" type="button">60 min</button>
+    <button class="config-btn" id="configBtn" type="button" aria-label="Open settings" aria-expanded="false" aria-controls="configPanel">
+      <span class="config-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+
+    <div class="config-panel" id="configPanel" hidden>
+      <div class="config-backdrop" id="configBackdrop"></div>
+      <div class="config-sheet" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="config-head">
+          <p class="config-title">Settings</p>
+          <button class="config-close" id="configClose" type="button" aria-label="Close settings">✕</button>
+        </div>
+
+        <div class="config-group">
+          <p class="config-label">Theme</p>
+          <div class="config-options" id="themeOptions">
+            <button class="config-option" data-theme="daylight" type="button">Daylight</button>
+            <button class="config-option" data-theme="nighttime" type="button">Nighttime</button>
+            <button class="config-option selected" data-theme="obscure" type="button">Obscure</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <p class="config-label">Candle color</p>
+          <div class="config-options" id="candleColorOptions">
+            <button class="config-option selected" data-candle-color="ivory" type="button">Ivory</button>
+            <button class="config-option" data-candle-color="pink" type="button">Pink</button>
+            <button class="config-option" data-candle-color="celeste" type="button">Celeste</button>
+            <button class="config-option" data-candle-color="sage" type="button">Soft green</button>
+            <button class="config-option" data-candle-color="yellow" type="button">Yellow</button>
+            <button class="config-option" data-candle-color="orange" type="button">Orange</button>
+            <button class="config-option" data-candle-color="crimson" type="button">Crimson</button>
+            <button class="config-option" data-candle-color="black" type="button">Black</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <p class="config-label">Deck theme</p>
+          <div class="config-options" id="deckThemeOptions">
+            <button class="config-option selected" data-deck-theme="classic" type="button">Classic</button>
+            <button class="config-option" data-deck-theme="midnight" type="button">Midnight</button>
+            <button class="config-option" data-deck-theme="bone" type="button">Bone</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <p class="config-label">Duration</p>
+          <div class="config-options durations" id="durations" aria-label="Duration">
+            <button class="chip config-option" data-minutes="15" type="button">15 min</button>
+            <button class="chip config-option" data-minutes="30" type="button">30 min</button>
+            <button class="chip config-option" data-minutes="45" type="button">45 min</button>
+            <button class="chip config-option selected" data-minutes="60" type="button">60 min</button>
+          </div>
         </div>
       </div>
     </div>
 
     <p class="hint" id="hint">Stays with you offline.</p>
   </main>
+
+  <div class="card-focus" id="cardFocus" hidden>
+    <button class="card-focus-backdrop" id="cardFocusBackdrop" type="button" aria-label="Close card"></button>
+    <div class="card-focus-content" role="dialog" aria-modal="true" aria-label="Card reading">
+      <div class="focus-card" id="focusCard">
+        <div class="card-front-border focus-card-border">
+          <p class="card-numeral" id="focusNumeral"></p>
+          <div class="card-symbol" id="focusSymbol"></div>
+          <p class="card-name" id="focusName"></p>
+          <p class="card-meaning" id="focusMeaning"></p>
+        </div>
+      </div>
+      <div class="card-focus-actions">
+        <button class="btn-ghost" id="focusPutBack" type="button">put back</button>
+        <button class="btn-ghost" id="focusFlipDown" type="button">turn face down</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
