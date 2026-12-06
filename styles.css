@@ -1,0 +1,967 @@
+:root {
+  --bg: #141015;
+  --bg-deep: #0f0b10;
+  --text: #efe7dc;
+  --muted: #b8aab2;
+  --soft: #8f828a;
+  --gold: #d7b37a;
+  --gold-soft: #b99667;
+  --accent-glow: rgba(255, 176, 90, 0.28);
+  --plum: #3a2735;
+  --chip: #241c24;
+  --chip-border: #433443;
+  --chip-selected: #4a3040;
+  --chip-selected-border: #d1a86a;
+  --btn: #dcb87a;
+  --btn-text: #2a1b16;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  font-family: "Georgia", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 65% 40% at 50% 34%, #3a2430 0%, rgba(58, 36, 48, 0.0) 70%),
+    radial-gradient(ellipse 50% 30% at 50% 36%, rgba(255, 170, 80, 0.08) 0%, rgba(255,170,80,0) 70%),
+    radial-gradient(ellipse 90% 60% at 50% 100%, #100c10 0%, var(--bg) 60%);
+  background-color: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-x: hidden;
+  position: relative;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+/* Ambient stars */
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #e8dcc8;
+  border-radius: 50%;
+  opacity: 0.55;
+  box-shadow: 0 0 6px 2px rgba(232, 220, 200, 0.25);
+  animation: twinkle 4.5s ease-in-out infinite alternate;
+}
+.star::before,
+.star::after {
+  content: "";
+  position: absolute;
+  background: #e8dcc8;
+  border-radius: 2px;
+}
+.star::before { width: 9px; height: 1px; left: -3px; top: 1px; }
+.star::after { width: 1px; height: 9px; left: 1px; top: -3px; }
+.star.soft { width: 2px; height: 2px; opacity: 0.3; animation-duration: 6s; }
+.star.soft::before { width: 6px; left: -2px; top: 0.5px; }
+.star.soft::after { height: 6px; left: 0.5px; top: -2px; }
+
+@keyframes twinkle {
+  0% { opacity: 0.25; transform: scale(0.8) rotate(0deg); }
+  100% { opacity: 0.7; transform: scale(1.15) rotate(12deg); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(20px + var(--safe-top)) 18px calc(20px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: center;
+}
+
+/* Header / intention */
+.header {
+  width: 100%;
+  margin-bottom: 0;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: lowercase;
+  color: #c9b3a0;
+}
+.intention-wrap {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+.intention-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9a8a90;
+}
+.intention-input {
+  width: 100%;
+  padding: 10px 4px;
+  font-size: 24px;
+  line-height: 1.25;
+  text-align: center;
+  color: #f3e9dd;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(215, 179, 122, 0.35);
+  border-radius: 0;
+  outline: none;
+  caret-color: var(--gold);
+  -webkit-user-select: text;
+  user-select: text;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.intention-input::placeholder {
+  color: #7f7179;
+  font-style: italic;
+}
+.intention-input:focus {
+  border-bottom-color: rgba(215, 179, 122, 0.8);
+  box-shadow: 0 8px 18px -14px rgba(215, 179, 122, 0.6);
+}
+
+/* Ritual scene (3D: candle stands up, table/cards lie on xy plane) */
+.ritual-scene {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.scene-3d {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.candle-area {
+  position: relative;
+  z-index: 3;
+  padding-bottom: 0;
+}
+
+.scene-3d.has-picked .table-perspective { z-index: 10; }
+.scene-3d.has-picked .candle-area { z-index: 1; }
+
+/* Candle stage */
+.candle-stage {
+  position: relative;
+  width: min(220px, 56vw);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%,
+    rgba(255, 224, 150, 0.55) 0%,
+    rgba(255, 160, 70, 0.28) 25%,
+    rgba(200, 100, 160, 0.08) 45%,
+    rgba(255, 120, 40, 0.0) 70%);
+  filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+.glow.lit {
+  opacity: 1;
+  animation: glowPulse 3.2s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.92; }
+  30% { transform: translateX(-50%) scale(1.06) translateY(-2px); opacity: 1; }
+  60% { transform: translateX(-50%) scale(0.97) translateY(1px); opacity: 0.85; }
+}
+
+.candle {
+  width: 100%;
+  height: auto;
+  display: block;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.35));
+}
+
+/* Flame animation */
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 1;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.flame.lit .flame-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+.flame.lit .flame-inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flickerInner 0.7s ease-in-out infinite alternate;
+}
+.flame.out {
+  opacity: 0;
+  transform: scale(0.3) translateY(10px);
+}
+@keyframes flicker {
+  0%   { transform: scaleX(1)    scaleY(1)    skewX(0deg)   translateY(0px); }
+  20%  { transform: scaleX(0.94) scaleY(1.04) skewX(-1.5deg) translateY(-1px); }
+  40%  { transform: scaleX(1.05) scaleY(0.97) skewX(1.2deg)  translateY(0px); }
+  60%  { transform: scaleX(0.96) scaleY(1.03) skewX(-0.8deg) translateY(-1px); }
+  80%  { transform: scaleX(1.03) scaleY(0.98) skewX(1.5deg)  translateY(0px); }
+  100% { transform: scaleX(0.97) scaleY(1.02) skewX(-1deg)   translateY(-1px); }
+}
+@keyframes flickerInner {
+  0%   { transform: scaleX(1)    scaleY(1)    skewX(0deg)  translateX(0px); }
+  30%  { transform: scaleX(1.06) scaleY(0.96) skewX(2deg)  translateX(0.5px); }
+  60%  { transform: scaleX(0.94) scaleY(1.04) skewX(-2deg) translateX(-0.5px); }
+  100% { transform: scaleX(1.02) scaleY(0.98) skewX(1deg)  translateX(0.3px); }
+}
+
+/* Smoke */
+.smoke {
+  opacity: 0;
+  transform: translateY(0);
+  transition: opacity 0.3s ease;
+}
+.smoke.show {
+  opacity: 1;
+  animation: smokeRise 2.4s ease-out forwards;
+}
+@keyframes smokeRise {
+  0%   { opacity: 0; transform: translateY(0) scale(0.9); }
+  15%  { opacity: 0.7; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.3) translateX(4px); }
+}
+
+/* Time + status */
+.time {
+  margin: 2px 0 0;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: #efe2cf;
+  min-height: 1.2em;
+}
+.status {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  padding: 0 8px;
+}
+
+/* 3D table plane (xy surface the cards sit on) */
+.table-perspective {
+  perspective: 900px;
+  perspective-origin: 50% 15%;
+  margin-top: -18px;
+  position: relative;
+  z-index: 2;
+}
+
+.table-plane {
+  transform: rotateX(38deg);
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  position: relative;
+  padding: 30px 10px 16px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(120, 70, 90, 0.22), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg, #5a3f47 0%, #3a2830 28%, #2a1e26 62%, #1e161b 100%);
+  border: 1px solid #6a5258;
+  box-shadow:
+    0 22px 28px rgba(0,0,0,0.38),
+    0 2px 0 rgba(90, 65, 72, 0.9),
+    inset 0 1px 0 rgba(255, 220, 190, 0.10);
+}
+
+.table-plane-surface {
+  position: absolute;
+  inset: 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(215, 179, 122, 0.16);
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(255,255,255,0.012) 0px,
+      rgba(255,255,255,0.012) 2px,
+      rgba(0,0,0,0.012) 2px,
+      rgba(0,0,0,0.012) 8px);
+  pointer-events: none;
+}
+
+.table-plane::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -2px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(215,179,122,0.25), transparent);
+}
+
+/* Altar spots (on table plane, on each side of candle) */
+.altar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.altar-spot {
+  width: 64px;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse 70% 60% at 50% 60%, rgba(255,220,180,0.06), rgba(0,0,0,0) 70%);
+  border: 1px dashed rgba(215, 179, 122, 0.22);
+  color: #d8ccb8;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.altar-spot:hover {
+  border-color: rgba(215, 179, 122, 0.45);
+  background: radial-gradient(ellipse 70% 60% at 50% 60%, rgba(255,220,180,0.10), rgba(0,0,0,0) 70%);
+  transform: translateY(-2px);
+}
+.altar-spot:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.altar-spot-item {
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.altar-spot-img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)) saturate(1.05);
+  border: 1px solid rgba(215, 179, 122, 0.25);
+}
+.altar-spot-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #b7a8a2;
+  text-transform: lowercase;
+}
+
+.altar-center {
+  width: min(160px, 34vw);
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.altar-candle-mark {
+  width: 52px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(215, 179, 122, 0.14);
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(80,55,60,0.25), rgba(0,0,0,0));
+  color: transparent;
+}
+
+/* Cards area (sits on the table plane) */
+.cards-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+}
+
+.deck-area {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.deck-stack {
+  position: relative;
+  width: 50px;
+  height: 82px;
+}
+
+.deck-card {
+  position: absolute;
+  width: 46px;
+  height: 76px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #2a2233 0%, #1c1624 100%);
+  border: 1px solid #6f5a6a;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.deck-card-3 {
+  top: 0;
+  left: 0;
+  transform: rotate(-6deg);
+  opacity: 0.6;
+}
+.deck-card-2 {
+  top: 3px;
+  left: 3px;
+  transform: rotate(-2deg);
+  opacity: 0.8;
+}
+.deck-card-1 {
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.deck-card-inner {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(215, 179, 122, 0.4);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #d9c3a0;
+}
+.deck-sigil { font-size: 16px; line-height: 1; }
+.deck-sigil.small { font-size: 9px; color: #d7b37a; }
+
+.deck-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #b7a6ac;
+  text-transform: lowercase;
+  border-bottom: 1px solid rgba(183, 166, 172, 0.35);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.deck:hover .deck-label,
+.deck:focus-visible .deck-label {
+  color: #e6d7c8;
+  border-color: rgba(230, 215, 200, 0.6);
+}
+
+.deck:hover .deck-card-1 {
+  box-shadow: 0 6px 14px rgba(0,0,0,0.38), 0 0 12px rgba(180, 130, 200, 0.12);
+}
+
+.deck:active .deck-stack {
+  transform: translateY(1px);
+}
+
+/* Tarot cards */
+.cards {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 5px;
+  perspective: 900px;
+  position: relative;
+}
+
+.tarot-card {
+  width: 82px;
+  height: 142px;
+  perspective: 900px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  position: relative;
+  transition: transform 0.25s ease;
+}
+
+.tarot-card:nth-child(1) { transform: rotate(-4deg) translateY(2px); }
+.tarot-card:nth-child(2) { transform: rotate(1deg) translateY(-3px); }
+.tarot-card:nth-child(3) { transform: rotate(4deg) translateY(2px); }
+
+@media (hover: hover) {
+  .tarot-card:not(.picked):not(.revealed):hover {
+    transform: translateY(-10px) rotate(0deg) scale(1.03);
+  }
+  .tarot-card:nth-child(1):not(.picked):not(.revealed):hover { transform: translateY(-10px) rotate(-2deg) scale(1.03); }
+  .tarot-card:nth-child(3):not(.picked):not(.revealed):hover { transform: translateY(-10px) rotate(2deg) scale(1.03); }
+
+  /* revealed but on table: hint that it's pickable */
+  .tarot-card.revealed:not(.picked):hover {
+    transform: translateY(-10px) rotate(0deg) scale(1.04);
+  }
+  .tarot-card:nth-child(1).revealed:not(.picked):hover { transform: translateY(-10px) rotate(-2deg) scale(1.04); }
+  .tarot-card:nth-child(3).revealed:not(.picked):hover { transform: translateY(-10px) rotate(2deg) scale(1.04); }
+}
+
+.tarot-card:not(.picked):active {
+  transform: translateY(-2px) scale(0.99);
+}
+
+.tarot-card.revealed {
+  cursor: pointer;
+}
+.tarot-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Picked up: brought to front / top to read */
+.tarot-card.picked {
+  transform: rotate(-2deg) rotateX(-52deg) translateY(-95px) translateZ(70px) scale(1.6) !important;
+  z-index: 50;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tarot-card.picked .card-face {
+  box-shadow: 0 20px 40px rgba(0,0,0,0.55), 0 0 28px rgba(215, 179, 122, 0.14);
+}
+
+.tarot-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+
+/* "Alive" feel (glow pulse, no transform conflict with flip) */
+.tarot-card:not(.revealed) .card-face.card-back {
+  animation: cardBreathe 4.5s ease-in-out infinite;
+}
+.tarot-card:nth-child(2):not(.revealed) .card-face.card-back {
+  animation-delay: 0.8s;
+  animation-duration: 5.2s;
+}
+.tarot-card:nth-child(3):not(.revealed) .card-face.card-back {
+  animation-delay: 1.5s;
+  animation-duration: 4.6s;
+}
+
+@keyframes cardBreathe {
+  0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,0.35); filter: brightness(1); }
+  50% { box-shadow: 0 10px 20px rgba(0,0,0,0.42), 0 0 18px rgba(180, 130, 200, 0.14); filter: brightness(1.07); }
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.4, 0.1, 0.2, 1);
+  border-radius: 10px;
+}
+
+.tarot-card.revealed .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+}
+
+/* Card back */
+.card-back {
+  background: linear-gradient(180deg, #2a2233 0%, #1c1624 100%);
+  border: 1px solid #6f5a6a;
+}
+.card-back-border {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(215, 179, 122, 0.55);
+  border-radius: 6px;
+  padding: 4px;
+}
+.card-back-inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(215, 179, 122, 0.22);
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(120, 80, 140, 0.18) 0%, rgba(0,0,0,0) 60%),
+    repeating-linear-gradient(45deg, rgba(215,179,122,0.03) 0px, rgba(215,179,122,0.03) 2px, transparent 2px, transparent 10px),
+    repeating-linear-gradient(-45deg, rgba(215,179,122,0.03) 0px, rgba(215,179,122,0.03) 2px, transparent 2px, transparent 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-back-ornament {
+  width: 54px;
+  height: 86px;
+  border: 1px solid rgba(215, 179, 122, 0.35);
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #d9c3a0;
+  position: relative;
+}
+.card-back-ornament::before,
+.card-back-ornament::after {
+  content: "✧";
+  position: absolute;
+  font-size: 8px;
+  color: rgba(215, 179, 122, 0.6);
+}
+.card-back-ornament::before { top: 6px; }
+.card-back-ornament::after { bottom: 6px; }
+.card-back-moon { font-size: 20px; line-height: 1; color: #e6d2b0; }
+.card-back-star { font-size: 10px; line-height: 1; color: #d7b37a; margin-top: -2px; }
+.card-back-eye  { font-size: 20px; line-height: 1; color: #d9c8b0; filter: drop-shadow(0 0 4px rgba(215,179,122,0.25)); }
+.card-back-star.small { font-size: 9px; opacity: 0.8; }
+
+/* Card front */
+.card-front {
+  background: linear-gradient(180deg, #f3e8d6 0%, #e7d6bf 100%);
+  border: 1px solid #caa96d;
+  transform: rotateY(180deg);
+  color: #3a2a28;
+}
+.card-front-border {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(120, 75, 60, 0.45);
+  border-radius: 6px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+.card-numeral {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #7a5a52;
+  min-height: 1em;
+}
+.card-symbol {
+  font-size: 36px;
+  line-height: 1;
+  margin: 4px 0;
+  filter: drop-shadow(0 2px 2px rgba(60,30,30,0.12));
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-name {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4a2f33;
+  line-height: 1.25;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-meaning {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.35;
+  color: #6a4f4a;
+  min-height: 2.7em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.tarot-hint {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #9a8e96;
+  font-style: italic;
+  min-height: 1.2em;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  width: 100%;
+}
+.btn-primary {
+  min-width: 220px;
+  padding: 15px 28px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e6c78a 0%, #d2a868 100%);
+  color: var(--btn-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 230, 180, 0.18) inset;
+  transition: filter 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover { filter: brightness(1.04); }
+.btn-primary:active {
+  transform: translateY(1px) scale(0.995);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+.btn-ghost {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #c2b2bc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(194, 178, 188, 0.35);
+}
+.btn-ghost:hover { color: #e2d6de; }
+.btn-ghost[hidden] { display: none !important; }
+
+/* Duration (folded, bottom) */
+.duration-wrap {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.duration-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #9a8e96;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+}
+.duration-toggle:hover {
+  color: #d6c9d0;
+}
+.duration-toggle:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.duration-toggle-label {
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+.duration-toggle-value {
+  color: #d8c9b4;
+  font-variant-numeric: tabular-nums;
+}
+.duration-toggle-caret {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+  color: #a89aa3;
+}
+.duration-toggle[aria-expanded="true"] .duration-toggle-caret {
+  transform: rotate(180deg);
+}
+
+.durations-panel {
+  margin-top: 8px;
+}
+.durations-panel[hidden] {
+  display: none !important;
+}
+
+.durations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chip {
+  min-width: 58px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip);
+  color: #d8ccd2;
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+.chip:active { transform: scale(0.98); }
+.chip.selected {
+  background: var(--chip-selected);
+  border-color: var(--chip-selected-border);
+  color: #f7e8d3;
+  box-shadow: 0 0 0 1px rgba(209, 168, 106, 0.15);
+}
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #7f747c;
+  letter-spacing: 0.02em;
+}
+
+/* Responsive */
+@media (min-width: 440px) {
+  .tarot-card { width: 96px; height: 158px; }
+  .cards { gap: 10px; }
+  .cards-area { gap: 14px; }
+  .deck-stack { width: 58px; height: 90px; }
+  .deck-card { width: 54px; height: 84px; }
+}
+
+@media (max-width: 390px) {
+  .app { padding-left: 14px; padding-right: 14px; }
+  .table-plane { padding: 24px 8px 14px; }
+  .altar-spot { width: 56px; min-height: 58px; }
+  .altar-spot-item { font-size: 24px; min-height: 24px; }
+  .altar-center { width: min(130px, 30vw); height: 58px; }
+  .cards-area { gap: 6px; }
+  .cards { gap: 4px; }
+  .tarot-card { width: 74px; height: 132px; }
+  .deck-stack { width: 44px; height: 74px; }
+  .deck-card { width: 40px; height: 68px; }
+  .deck-sigil { font-size: 13px; }
+  .card-symbol { font-size: 30px; min-height: 30px; }
+  .card-name { font-size: 9px; }
+  .card-meaning { font-size: 8px; }
+  .card-numeral { font-size: 9px; }
+  .card-front-border { padding: 6px 4px; }
+  .card-back-ornament { width: 44px; height: 72px; }
+  .intention-input { font-size: 22px; }
+}
+
+@media (max-width: 350px) {
+  .app { padding-left: 10px; padding-right: 10px; }
+  .table-plane { padding: 20px 6px 12px; transform: rotateX(36deg); }
+  .altar-spot { width: 50px; min-height: 52px; padding: 6px 2px 4px; }
+  .altar-spot-item { font-size: 22px; min-height: 22px; }
+  .altar-spot-label { font-size: 8px; }
+  .altar-center { width: min(110px, 28vw); height: 52px; }
+  .tarot-card { width: 68px; height: 124px; }
+  .cards { gap: 4px; }
+  .cards-area { gap: 4px; }
+  .deck-stack { width: 40px; height: 68px; }
+  .deck-card { width: 36px; height: 62px; }
+  .deck-label { font-size: 9px; }
+  .card-symbol { font-size: 26px; min-height: 26px; }
+  .card-name { font-size: 8.5px; min-height: 2.2em; }
+  .card-meaning { font-size: 7.5px; }
+  .card-numeral { font-size: 8px; }
+  .card-back-ornament { width: 38px; height: 62px; gap: 4px; }
+}
+
+@media (max-height: 760px) {
+  .candle-stage { width: min(185px, 48vw); }
+  .app { gap: 8px; }
+  .time { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

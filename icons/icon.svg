@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#2a1f18"/>
+      <stop offset="100%" stop-color="#16110e"/>
+    </linearGradient>
+    <linearGradient id="wax" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#eadfca"/>
+      <stop offset="40%" stop-color="#f8f2e4"/>
+      <stop offset="100%" stop-color="#d8c7a8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="35%">
+      <stop offset="0%" stop-color="#ffe8a0" stop-opacity="0.9"/>
+      <stop offset="40%" stop-color="#ffb050" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ff8a30" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fout" cx="50%" cy="65%" r="60%">
+      <stop offset="0%" stop-color="#fff6bf"/>
+      <stop offset="45%" stop-color="#ffbf5f"/>
+      <stop offset="100%" stop-color="#ff7a2a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fin" cx="50%" cy="70%" r="55%">
+      <stop offset="0%" stop-color="#fffef5"/>
+      <stop offset="60%" stop-color="#ffe58a"/>
+      <stop offset="100%" stop-color="#ffcf5a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <ellipse cx="256" cy="200" rx="150" ry="150" fill="url(#glow)"/>
+  <!-- plate -->
+  <ellipse cx="256" cy="410" rx="110" ry="22" fill="#3a2f26"/>
+  <ellipse cx="256" cy="404" rx="96" ry="16" fill="#4a3d31"/>
+  <!-- wax -->
+  <path d="M196 210 L196 392 Q196 408 256 408 Q316 408 316 392 L316 210 Q316 190 256 190 Q196 190 196 210 Z" fill="url(#wax)"/>
+  <ellipse cx="256" cy="208" rx="60" ry="16" fill="#f6eddc"/>
+  <ellipse cx="256" cy="212" rx="44" ry="10" fill="#efe2c8" opacity="0.85"/>
+  <!-- wick -->
+  <line x1="256" y1="208" x2="256" y2="168" stroke="#3b2f28" stroke-width="5" stroke-linecap="round"/>
+  <!-- flame -->
+  <path d="M256 90 C272 118 292 142 288 168 C284 194 272 208 256 216 C240 208 228 194 224 168 C220 142 240 118 256 90 Z" fill="url(#fout)"/>
+  <path d="M256 132 C266 148 276 162 274 180 C272 196 264 206 256 210 C248 206 240 196 238 180 C236 162 246 148 256 132 Z" fill="url(#fin)"/>
+  <ellipse cx="256" cy="194" rx="8" ry="12" fill="#7ec8ff" opacity="0.5"/>
+</svg>

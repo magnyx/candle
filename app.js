@@ -1,0 +1,754 @@
+(() => {
+  'use strict';
+
+  // --- Config ---
+  const DURATIONS = [15, 30, 45, 60];
+  const DEFAULT_MINUTES = 60;
+  const STORAGE_KEY = 'candle-ritual-v1';
+  const MIN_WAX_RATIO = 0.10; // small stub left when fully burned
+  const WAX_TOP_Y = 118;
+  const WAX_BOTTOM_Y = 286;
+  const BURN_TRAVEL = WAX_BOTTOM_Y - WAX_TOP_Y; // 168
+
+  const TAROT_DECK = [
+    { numeral: '0',    symbol: '🌿', name: 'The Fool',           meaning: 'A fresh start is calling.' },
+    { numeral: 'I',    symbol: '✦',  name: 'The Magician',       meaning: 'You already have what you need.' },
+    { numeral: 'II',   symbol: '☽',  name: 'The High Priestess', meaning: 'Trust your inner voice.' },
+    { numeral: 'III',  symbol: '🌸', name: 'The Empress',        meaning: 'Nurture what is growing.' },
+    { numeral: 'IV',   symbol: '♄',  name: 'The Emperor',        meaning: 'Stand gently in your power.' },
+    { numeral: 'VI',   symbol: '♥',  name: 'The Lovers',         meaning: 'Choose with your heart.' },
+    { numeral: 'IX',   symbol: '🕯', name: 'The Hermit',         meaning: 'The quiet holds your answer.' },
+    { numeral: 'X',    symbol: '☸',  name: 'Wheel of Fortune',   meaning: 'The cycle is turning for you.' },
+    { numeral: 'XI',   symbol: '∞',  name: 'Strength',           meaning: 'Soft courage is still courage.' },
+    { numeral: 'XIII', symbol: '🦋', name: 'Transformation',     meaning: 'Let the old shape fall away.' },
+    { numeral: 'XVII', symbol: '★',  name: 'The Star',           meaning: 'Hope is closer than it seems.' },
+    { numeral: 'XVIII',symbol: '☾',  name: 'The Moon',           meaning: 'Trust what you feel in the dark.' },
+    { numeral: 'XIX',  symbol: '☀',  name: 'The Sun',            meaning: 'Warmth and clarity are coming.' }
+  ];
+
+  const ALTAR_ITEMS = [
+    { item: '🔮', label: 'crystal', image: './images/diamante-azul-2.jpg' },
+    { item: '🪔', label: 'incense' },
+    { item: '🌿', label: 'herbs' },
+    { item: '🖤', label: 'obsidian' },
+    { item: '🕯️', label: 'taper' },
+    { item: '☽',  label: 'moon' },
+    { item: '',   label: 'empty' }
+  ];
+
+  // --- Elements ---
+  const timeDisplay = document.getElementById('timeDisplay');
+  const statusText = document.getElementById('statusText');
+  const mainBtn = document.getElementById('mainBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const durationsEl = document.getElementById('durations');
+  const chips = Array.from(durationsEl.querySelectorAll('.chip'));
+  const glow = document.getElementById('glow');
+  const flame = document.getElementById('flame');
+  const flameGroup = document.getElementById('flameGroup');
+  const waxGroup = document.getElementById('waxGroup');
+  const smoke = document.getElementById('smoke');
+  const intentionInput = document.getElementById('intentionInput');
+  const tarotCards = Array.from(document.querySelectorAll('.tarot-card'));
+  const tarotHint = document.getElementById('tarotHint');
+  const reshuffleBtn = document.getElementById('reshuffleBtn');
+  const durationToggle = document.getElementById('durationToggle');
+  const durationsPanel = document.getElementById('durationsPanel');
+  const durationValue = document.getElementById('durationValue');
+  const altarSpots = Array.from(document.querySelectorAll('.altar-spot'));
+
+  // --- State ---
+  let state = {
+    status: 'idle', // idle | running | paused | done
+    durationMs: DEFAULT_MINUTES * 60 * 1000,
+    remainingMs: DEFAULT_MINUTES * 60 * 1000,
+    endTime: null, // epoch ms when running
+    selectedMinutes: DEFAULT_MINUTES,
+    intention: '',
+    tarot: [
+      { revealed: false, cardIndex: null },
+      { revealed: false, cardIndex: null },
+      { revealed: false, cardIndex: null }
+    ],
+    spots: [0, 1] // indexes into ALTAR_ITEMS
+  };
+
+  let tickTimer = null;
+  let wakeLock = null;
+  let audioCtx = null;
+  let pickedCards = [false, false, false];
+
+  // --- Utilities ---
+  function clamp(n, min, max) {
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function formatTime(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function setStatusText(text) {
+    statusText.textContent = text;
+  }
+
+  function saveState() {
+    try {
+      const data = {
+        status: state.status,
+        durationMs: state.durationMs,
+        remainingMs: state.remainingMs,
+        endTime: state.endTime,
+        selectedMinutes: state.selectedMinutes,
+        intention: state.intention,
+        tarot: state.tarot,
+        spots: state.spots
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (_) {
+      // ignore storage errors (private mode etc.)
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return false;
+      if (!DURATIONS.includes(data.selectedMinutes)) data.selectedMinutes = DEFAULT_MINUTES;
+      if (typeof data.durationMs !== 'number' || data.durationMs <= 0) {
+        data.durationMs = data.selectedMinutes * 60 * 1000;
+      }
+      if (typeof data.remainingMs !== 'number') data.remainingMs = data.durationMs;
+      data.remainingMs = clamp(data.remainingMs, 0, data.durationMs);
+
+      state.selectedMinutes = data.selectedMinutes;
+      state.durationMs = data.durationMs;
+      state.remainingMs = data.remainingMs;
+      state.endTime = typeof data.endTime === 'number' ? data.endTime : null;
+      state.status = data.status || 'idle';
+      state.intention = typeof data.intention === 'string' ? data.intention.slice(0, 60) : '';
+
+      // Restore tarot state
+      if (Array.isArray(data.tarot) && data.tarot.length === 3) {
+        state.tarot = data.tarot.map((t) => {
+          const cardIndex = (typeof t.cardIndex === 'number' && t.cardIndex >= 0 && t.cardIndex < TAROT_DECK.length)
+            ? t.cardIndex : null;
+          const revealed = Boolean(t.revealed) && cardIndex !== null;
+          return { revealed, cardIndex: revealed ? cardIndex : null };
+        });
+      }
+
+      // Restore altar spots
+      if (Array.isArray(data.spots) && data.spots.length === 2) {
+        state.spots = data.spots.map((s, i) => {
+          if (typeof s === 'number' && s >= 0 && s < ALTAR_ITEMS.length) return s;
+          return i === 0 ? 0 : 1;
+        });
+      }
+
+      // Normalize restored timer state
+      if (state.status === 'running') {
+        if (state.endTime) {
+          const left = state.endTime - Date.now();
+          if (left <= 0) {
+            state.status = 'done';
+            state.remainingMs = 0;
+            state.endTime = null;
+          } else {
+            state.remainingMs = left;
+          }
+        } else {
+          state.status = 'paused';
+        }
+      } else if (state.status === 'paused') {
+        state.endTime = null;
+        if (state.remainingMs <= 0) state.status = 'done';
+      } else if (state.status === 'done') {
+        state.remainingMs = 0;
+        state.endTime = null;
+      } else {
+        state.status = 'idle';
+        state.endTime = null;
+        state.remainingMs = state.durationMs;
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // --- Audio (gentle chime) ---
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try {
+      audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {
+      audioCtx = null;
+    }
+    return audioCtx;
+  }
+
+  function playChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime + 0.02;
+      const freqs = [523.25, 659.25, 783.99]; // C5 E5 G5
+      freqs.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = now + i * 0.18;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.08, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 1.5);
+      });
+    } catch (_) {
+      // ignore audio errors
+    }
+  }
+
+  function playSoftClick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime + 0.01;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(330, now + 0.12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function vibrateDone() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    } catch (_) {
+      // iOS does not support vibration; ignore
+    }
+  }
+
+  function vibrateTap() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(12);
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  // --- Wake Lock (keep screen on while burning) ---
+  async function requestWakeLock() {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (wakeLock) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (_) {
+      wakeLock = null;
+    }
+  }
+
+  async function releaseWakeLock() {
+    try {
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (_) {
+      wakeLock = null;
+    }
+  }
+
+  async function handleVisibilityChange() {
+    if (document.visibilityState === 'visible') {
+      if (state.status === 'running') {
+        requestWakeLock();
+        syncRunningTime();
+        render();
+      }
+    }
+  }
+
+  // --- Candle visuals ---
+  function getBurnRatio() {
+    const ratio = state.durationMs > 0 ? state.remainingMs / state.durationMs : 1;
+    return clamp(ratio, 0, 1);
+  }
+
+  function renderCandle() {
+    const ratio = getBurnRatio();
+    const waxScale = MIN_WAX_RATIO + (1 - MIN_WAX_RATIO) * ratio;
+    const flameOffset = (1 - waxScale) * BURN_TRAVEL;
+
+    waxGroup.style.transformOrigin = '100px ' + WAX_BOTTOM_Y + 'px';
+    waxGroup.style.transform = 'scaleY(' + waxScale.toFixed(5) + ')';
+    flameGroup.style.transform = 'translateY(' + flameOffset.toFixed(2) + 'px)';
+
+    const lit = state.status === 'running';
+    flame.classList.toggle('lit', lit);
+    flame.classList.toggle('out', !lit);
+    glow.classList.toggle('lit', lit);
+  }
+
+  function showSmoke() {
+    smoke.classList.remove('show');
+    void smoke.getBoundingClientRect();
+    smoke.classList.add('show');
+  }
+
+  function hideSmoke() {
+    smoke.classList.remove('show');
+  }
+
+  // --- Intention ---
+  function renderIntention() {
+    if (intentionInput.value !== state.intention) {
+      intentionInput.value = state.intention;
+    }
+  }
+
+  function handleIntentionInput() {
+    const value = intentionInput.value.slice(0, 60);
+    state.intention = value;
+    saveState();
+  }
+
+  // --- Altar spots ---
+  function renderSpots() {
+    altarSpots.forEach((spotEl, i) => {
+      const idx = (typeof state.spots[i] === 'number') ? state.spots[i] : (i === 0 ? 0 : 1);
+      const item = ALTAR_ITEMS[idx] || ALTAR_ITEMS[0];
+      const itemEl = document.getElementById('spotItem' + i);
+      const labelEl = document.getElementById('spotLabel' + i);
+      if (itemEl) {
+        if (item.image) {
+          itemEl.innerHTML = '<img class="altar-spot-img" src="' + item.image + '" alt="' + item.label + '">';
+        } else {
+          itemEl.textContent = item.item || '·';
+        }
+      }
+      if (labelEl) labelEl.textContent = item.label;
+      spotEl.setAttribute('aria-label', (i === 0 ? 'Left' : 'Right') + ' altar spot: ' + item.label + '. Tap to change.');
+    });
+  }
+
+  function handleSpotClick(index) {
+    ensureAudio();
+    const current = (typeof state.spots[index] === 'number') ? state.spots[index] : 0;
+    state.spots[index] = (current + 1) % ALTAR_ITEMS.length;
+    saveState();
+    renderSpots();
+    vibrateTap();
+    playSoftClick();
+  }
+
+  // --- Tarot ---
+  function getRandomCardIndexExcluding(excludeSet) {
+    const available = [];
+    for (let i = 0; i < TAROT_DECK.length; i++) {
+      if (!excludeSet.has(i)) available.push(i);
+    }
+    const pool = available.length > 0 ? available : TAROT_DECK.map((_, i) => i);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function reshuffleCards() {
+    ensureAudio();
+    state.tarot = [
+      { revealed: false, cardIndex: null },
+      { revealed: false, cardIndex: null },
+      { revealed: false, cardIndex: null }
+    ];
+    pickedCards = [false, false, false];
+    saveState();
+    renderTarot();
+    vibrateTap();
+    playSoftClick();
+    tarotHint.textContent = 'The deck is reshuffled. Tap a card to reveal a message.';
+  }
+
+  function renderTarot() {
+    tarotCards.forEach((cardEl, i) => {
+      const cardState = state.tarot[i];
+      const revealed = cardState && cardState.revealed && typeof cardState.cardIndex === 'number';
+      const picked = Boolean(pickedCards[i]) && revealed;
+      cardEl.classList.toggle('revealed', revealed);
+      cardEl.classList.toggle('picked', picked);
+      cardEl.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+
+      const numeralEl = document.getElementById('cardNumeral' + i);
+      const symbolEl = document.getElementById('cardSymbol' + i);
+      const nameEl = document.getElementById('cardName' + i);
+      const meaningEl = document.getElementById('cardMeaning' + i);
+
+      if (revealed) {
+        const card = TAROT_DECK[cardState.cardIndex];
+        numeralEl.textContent = card.numeral;
+        symbolEl.textContent = card.symbol;
+        nameEl.textContent = card.name;
+        meaningEl.textContent = card.meaning;
+        cardEl.setAttribute('aria-label', 'Tarot card: ' + card.name + '. ' + card.meaning + (picked ? '. Tap to place back on the table.' : '. Tap to pick up and read.'));
+        cardEl.disabled = false;
+      } else {
+        numeralEl.textContent = '';
+        symbolEl.textContent = '';
+        nameEl.textContent = '';
+        meaningEl.textContent = '';
+        cardEl.setAttribute('aria-label', 'Tarot card ' + (i + 1) + ', face down. Tap to reveal.');
+        cardEl.disabled = false;
+      }
+    });
+
+    const revealedCount = state.tarot.filter((t) => t.revealed).length;
+    if (revealedCount === 0) {
+      tarotHint.textContent = 'Tap a card to reveal a message.';
+    } else if (revealedCount < 3) {
+      tarotHint.textContent = 'Your cards are set. Tap one to read it, or reshuffle the deck.';
+    } else {
+      tarotHint.textContent = 'Your reading is set. Tap a card to read it, or reshuffle.';
+    }
+
+    const anyPicked = pickedCards.some((p, idx) => p && state.tarot[idx] && state.tarot[idx].revealed);
+    const scene = document.querySelector('.scene-3d');
+    if (scene) scene.classList.toggle('has-picked', anyPicked);
+  }
+
+  function handleTarotClick(index) {
+    const cardState = state.tarot[index];
+    if (!cardState) return;
+
+    ensureAudio();
+
+    // If already revealed: toggle picked-up/read position only (card identity stays the same)
+    if (cardState.revealed) {
+      pickedCards[index] = !pickedCards[index];
+      vibrateTap();
+      playSoftClick();
+      renderTarot();
+      return;
+    }
+
+    // Reveal a random card, avoiding ones already revealed on the table
+    const used = new Set(
+      state.tarot
+        .filter((t, i) => i !== index && t.revealed && typeof t.cardIndex === 'number')
+        .map((t) => t.cardIndex)
+    );
+    const newIndex = getRandomCardIndexExcluding(used);
+    cardState.cardIndex = newIndex;
+    cardState.revealed = true;
+    pickedCards[index] = true; // pick up to read when revealed
+    vibrateTap();
+    playSoftClick();
+
+    saveState();
+    renderTarot();
+  }
+
+  // --- UI render ---
+  function renderDuration() {
+    durationValue.textContent = state.selectedMinutes + ' min';
+    const locked = state.status === 'running' || state.status === 'paused';
+    durationToggle.disabled = locked;
+    chips.forEach((chip) => {
+      const mins = Number(chip.getAttribute('data-minutes'));
+      const selected = mins === state.selectedMinutes;
+      chip.classList.toggle('selected', selected);
+      chip.disabled = locked;
+      chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (locked) {
+      durationsPanel.hidden = true;
+      durationToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function render() {
+    timeDisplay.textContent = formatTime(state.remainingMs);
+    renderDuration();
+
+    // buttons + status
+    if (state.status === 'idle') {
+      mainBtn.textContent = 'Light the candle';
+      resetBtn.hidden = true;
+      setStatusText('Set an intention, then light the candle.');
+    } else if (state.status === 'running') {
+      mainBtn.textContent = 'Pause';
+      resetBtn.hidden = false;
+      resetBtn.textContent = 'Blow out';
+      setStatusText('Let it burn. Hold your intention.');
+    } else if (state.status === 'paused') {
+      mainBtn.textContent = 'Resume';
+      resetBtn.hidden = false;
+      resetBtn.textContent = 'Reset';
+      setStatusText('Paused. The flame is waiting.');
+    } else if (state.status === 'done') {
+      mainBtn.textContent = 'Light again';
+      resetBtn.hidden = false;
+      resetBtn.textContent = 'Reset';
+      setStatusText('The candle has burned down. Your ritual is complete.');
+    }
+
+    renderCandle();
+  }
+
+  // --- Timer control ---
+  function stopTick() {
+    if (tickTimer) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function startTick() {
+    stopTick();
+    tickTimer = setInterval(tick, 250);
+  }
+
+  function syncRunningTime() {
+    if (state.status !== 'running' || !state.endTime) return;
+    const left = state.endTime - Date.now();
+    if (left <= 0) {
+      finish();
+    } else {
+      state.remainingMs = left;
+    }
+  }
+
+  function tick() {
+    if (state.status !== 'running') return;
+    const left = state.endTime - Date.now();
+    if (left <= 0) {
+      state.remainingMs = 0;
+      render();
+      finish();
+      return;
+    }
+    state.remainingMs = left;
+    timeDisplay.textContent = formatTime(state.remainingMs);
+    renderCandle();
+  }
+
+  function setDuration(minutes) {
+    if (state.status === 'running' || state.status === 'paused') return;
+    state.selectedMinutes = minutes;
+    state.durationMs = minutes * 60 * 1000;
+    state.remainingMs = state.durationMs;
+    state.status = 'idle';
+    state.endTime = null;
+    hideSmoke();
+    durationsPanel.hidden = true;
+    durationToggle.setAttribute('aria-expanded', 'false');
+    saveState();
+    render();
+  }
+
+  function light() {
+    ensureAudio(); // unlock on user gesture (important for iOS)
+    hideSmoke();
+
+    const minutes = state.selectedMinutes;
+    state.durationMs = minutes * 60 * 1000;
+    state.remainingMs = state.durationMs;
+    state.endTime = Date.now() + state.remainingMs;
+    state.status = 'running';
+    saveState();
+    render();
+    startTick();
+    requestWakeLock();
+  }
+
+  function pause() {
+    if (state.status !== 'running') return;
+    syncRunningTime();
+    if (state.status !== 'running') return; // may have finished
+    state.status = 'paused';
+    state.endTime = null;
+    stopTick();
+    releaseWakeLock();
+    saveState();
+    render();
+  }
+
+  function resume() {
+    if (state.status !== 'paused') return;
+    ensureAudio();
+    hideSmoke();
+    state.endTime = Date.now() + state.remainingMs;
+    state.status = 'running';
+    saveState();
+    render();
+    startTick();
+    requestWakeLock();
+  }
+
+  function reset() {
+    stopTick();
+    releaseWakeLock();
+    state.status = 'idle';
+    state.durationMs = state.selectedMinutes * 60 * 1000;
+    state.remainingMs = state.durationMs;
+    state.endTime = null;
+    hideSmoke();
+    saveState();
+    render();
+  }
+
+  function finish() {
+    if (state.status === 'done') return;
+    stopTick();
+    releaseWakeLock();
+    state.status = 'done';
+    state.remainingMs = 0;
+    state.endTime = null;
+    saveState();
+    render();
+    showSmoke();
+    playChime();
+    vibrateDone();
+  }
+
+  function handleMainAction() {
+    if (state.status === 'idle' || state.status === 'done') {
+      light();
+    } else if (state.status === 'running') {
+      pause();
+    } else if (state.status === 'paused') {
+      resume();
+    }
+  }
+
+  function handleReset() {
+    if (state.status === 'running') {
+      reset();
+      setStatusText('Blown out. The intention remains.');
+    } else {
+      reset();
+    }
+  }
+
+  // --- Wire up ---
+  function bindEvents() {
+    mainBtn.addEventListener('click', handleMainAction);
+    resetBtn.addEventListener('click', handleReset);
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const mins = Number(chip.getAttribute('data-minutes'));
+        if (DURATIONS.includes(mins)) {
+          setDuration(mins);
+        }
+      });
+    });
+
+    durationToggle.addEventListener('click', () => {
+      if (state.status === 'running' || state.status === 'paused') return;
+      const expanded = durationToggle.getAttribute('aria-expanded') === 'true';
+      durationToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      durationsPanel.hidden = expanded;
+    });
+
+    intentionInput.addEventListener('input', handleIntentionInput);
+    intentionInput.addEventListener('change', handleIntentionInput);
+
+    tarotCards.forEach((cardEl, index) => {
+      cardEl.addEventListener('click', () => handleTarotClick(index));
+    });
+
+    reshuffleBtn.addEventListener('click', reshuffleCards);
+
+    altarSpots.forEach((spotEl, index) => {
+      spotEl.addEventListener('click', () => handleSpotClick(index));
+    });
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    window.addEventListener('focus', () => {
+      if (state.status === 'running') requestWakeLock();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (state.status === 'running') syncRunningTime();
+      saveState();
+    });
+  }
+
+  // --- Service worker ---
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        // offline registration may fail in some contexts; ignore
+      });
+    });
+  }
+
+  // --- Init ---
+  function init() {
+    const wasRestored = loadState();
+    bindEvents();
+    registerServiceWorker();
+    renderIntention();
+    renderSpots();
+    renderTarot();
+
+    if (wasRestored && state.status === 'running') {
+      const left = state.endTime - Date.now();
+      if (left <= 0) {
+        // Finished while away: mark done silently (no chime on restore)
+        state.status = 'done';
+        state.remainingMs = 0;
+        state.endTime = null;
+        saveState();
+      } else {
+        state.remainingMs = left;
+        startTick();
+        requestWakeLock();
+      }
+    }
+
+    render();
+
+    // Show smoke for completed state (including finished-while-away), without sound.
+    if (state.status === 'done') {
+      showSmoke();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
