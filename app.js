@@ -43,11 +43,11 @@
   const resetBtn = document.getElementById('resetBtn');
   const durationsEl = document.getElementById('durations');
   const chips = Array.from(durationsEl.querySelectorAll('.chip'));
-  const glow = document.getElementById('glow');
-  const flame = document.getElementById('flame');
-  const flameGroup = document.getElementById('flameGroup');
-  const waxGroup = document.getElementById('waxGroup');
-  const smoke = document.getElementById('smoke');
+  const glows = Array.from(document.querySelectorAll('.glow'));
+  const flames = Array.from(document.querySelectorAll('.flame'));
+  const flameGroups = Array.from(document.querySelectorAll('.flameGroup'));
+  const waxGroups = Array.from(document.querySelectorAll('.waxGroup'));
+  const smokes = Array.from(document.querySelectorAll('.smoke'));
   const intentionInput = document.getElementById('intentionInput');
   const tarotCards = Array.from(document.querySelectorAll('.tarot-card'));
   const tarotHint = document.getElementById('tarotHint');
@@ -61,6 +61,28 @@
   const focusMeaning = document.getElementById('focusMeaning');
   const focusPutBack = document.getElementById('focusPutBack');
   const focusFlipDown = document.getElementById('focusFlipDown');
+  const openBookBtn = document.getElementById('openBookBtn');
+  const openCardsBtn = document.getElementById('openCardsBtn');
+  const bookPanel = document.getElementById('bookPanel');
+  const bookBackdrop = document.getElementById('bookBackdrop');
+  const bookClose = document.getElementById('bookClose');
+  const newQuoteBtn = document.getElementById('newQuoteBtn');
+  const bookQuoteText = document.getElementById('bookQuoteText');
+  const bookQuoteSource = document.getElementById('bookQuoteSource');
+  const cardsPanel = document.getElementById('cardsPanel');
+  const cardsBackdrop = document.getElementById('cardsBackdrop');
+  const cardsClose = document.getElementById('cardsClose');
+
+  const BOOK_LINES = [
+    { text: 'The soul becomes dyed with the color of its thoughts.', source: 'Marcus Aurelius, Meditations' },
+    { text: 'There is a crack in everything, that’s how the light gets in.', source: 'Leonard Cohen' },
+    { text: 'Be patient toward all that is unsolved in your heart.', source: 'Rainer Maria Rilke' },
+    { text: 'The quieter you become, the more you are able to hear.', source: 'Ram Dass' },
+    { text: 'What you seek is seeking you.', source: 'Rumi' },
+    { text: 'Even the darkest night will end and the sun will rise.', source: 'Victor Hugo' },
+    { text: 'I am rooted, but I flow.', source: 'Virginia Woolf' },
+    { text: 'And now that you don’t have to be perfect, you can be good.', source: 'John Steinbeck' }
+  ];
   const configBtn = document.getElementById('configBtn');
   const configPanel = document.getElementById('configPanel');
   const configBackdrop = document.getElementById('configBackdrop');
@@ -68,6 +90,7 @@
   const themeOptions = Array.from(document.querySelectorAll('[data-theme]'));
   const candleColorOptions = Array.from(document.querySelectorAll('[data-candle-color]'));
   const deckThemeOptions = Array.from(document.querySelectorAll('[data-deck-theme]'));
+  const cardsOptions = Array.from(document.querySelectorAll('[data-show-cards]'));
 
   // --- State ---
   let state = {
@@ -85,7 +108,8 @@
     spots: [0, 1], // indexes into ALTAR_ITEMS
     theme: 'obscure',
     candleColor: 'ivory',
-    deckTheme: 'classic'
+    deckTheme: 'classic',
+    showCards: true
   };
 
   let tickTimer = null;
@@ -122,7 +146,8 @@
         spots: state.spots,
         theme: state.theme,
         candleColor: state.candleColor,
-        deckTheme: state.deckTheme
+        deckTheme: state.deckTheme,
+        showCards: state.showCards
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (_) {
@@ -171,6 +196,7 @@
       if (typeof data.theme === 'string') state.theme = data.theme;
       if (typeof data.candleColor === 'string') state.candleColor = data.candleColor;
       if (typeof data.deckTheme === 'string') state.deckTheme = data.deckTheme;
+      if (typeof data.showCards === 'boolean') state.showCards = data.showCards;
 
       // Normalize restored timer state
       if (state.status === 'running') {
@@ -333,24 +359,29 @@
     const waxScale = MIN_WAX_RATIO + (1 - MIN_WAX_RATIO) * ratio;
     const flameOffset = (1 - waxScale) * BURN_TRAVEL;
 
-    waxGroup.style.transformOrigin = '100px ' + WAX_BOTTOM_Y + 'px';
-    waxGroup.style.transform = 'scaleY(' + waxScale.toFixed(5) + ')';
-    flameGroup.style.transform = 'translateY(' + flameOffset.toFixed(2) + 'px)';
+    waxGroups.forEach((wg) => {
+      wg.style.transformOrigin = '100px ' + WAX_BOTTOM_Y + 'px';
+      wg.style.transform = 'scaleY(' + waxScale.toFixed(5) + ')';
+    });
+    flameGroups.forEach((fg) => {
+      fg.style.transform = 'translateY(' + flameOffset.toFixed(2) + 'px)';
+    });
 
     const lit = state.status === 'running';
-    flame.classList.toggle('lit', lit);
-    flame.classList.toggle('out', !lit);
-    glow.classList.toggle('lit', lit);
+    flames.forEach((f) => { f.classList.toggle('lit', lit); f.classList.toggle('out', !lit); });
+    glows.forEach((g) => { g.classList.toggle('lit', lit); });
   }
 
   function showSmoke() {
-    smoke.classList.remove('show');
-    void smoke.getBoundingClientRect();
-    smoke.classList.add('show');
+    smokes.forEach((smoke) => {
+      smoke.classList.remove('show');
+      void smoke.getBoundingClientRect();
+      smoke.classList.add('show');
+    });
   }
 
   function hideSmoke() {
-    smoke.classList.remove('show');
+    smokes.forEach((smoke) => smoke.classList.remove('show'));
   }
 
   // --- Intention ---
@@ -536,10 +567,14 @@
     document.documentElement.setAttribute('data-theme', state.theme || 'obscure');
     document.documentElement.setAttribute('data-candle-color', state.candleColor || 'ivory');
     document.documentElement.setAttribute('data-deck-theme', state.deckTheme || 'classic');
+    document.documentElement.setAttribute('data-show-cards', String(state.showCards !== false));
+
+    if (openCardsBtn) openCardsBtn.style.display = (state.showCards === false) ? 'none' : '';
 
     themeOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-theme') === state.theme));
     candleColorOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-candle-color') === state.candleColor));
     deckThemeOptions.forEach((btn) => btn.classList.toggle('selected', btn.getAttribute('data-deck-theme') === state.deckTheme));
+    cardsOptions.forEach((btn) => btn.classList.toggle('selected', String(btn.getAttribute('data-show-cards')) === String(state.showCards !== false)));
   }
 
   function openConfig() {
@@ -729,6 +764,21 @@
   }
 
   // --- Wire up ---
+  function openPanel(panel) {
+    if (!panel) return;
+    panel.hidden = false;
+  }
+  function closePanel(panel) {
+    if (!panel) return;
+    panel.hidden = true;
+  }
+
+  function showRandomQuote() {
+    const item = BOOK_LINES[Math.floor(Math.random() * BOOK_LINES.length)];
+    bookQuoteText.textContent = '"' + item.text + '"';
+    bookQuoteSource.textContent = '— ' + item.source;
+  }
+
   function bindEvents() {
     mainBtn.addEventListener('click', handleMainAction);
     resetBtn.addEventListener('click', handleReset);
@@ -745,6 +795,15 @@
     configBtn.addEventListener('click', toggleConfig);
     configClose.addEventListener('click', closeConfig);
     configBackdrop.addEventListener('click', closeConfig);
+
+    openBookBtn.addEventListener('click', () => { showRandomQuote(); openPanel(bookPanel); });
+    bookClose.addEventListener('click', () => closePanel(bookPanel));
+    bookBackdrop.addEventListener('click', () => closePanel(bookPanel));
+    newQuoteBtn.addEventListener('click', showRandomQuote);
+
+    openCardsBtn.addEventListener('click', () => openPanel(cardsPanel));
+    cardsClose.addEventListener('click', () => closePanel(cardsPanel));
+    cardsBackdrop.addEventListener('click', () => closePanel(cardsPanel));
 
     themeOptions.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -765,6 +824,14 @@
     deckThemeOptions.forEach((btn) => {
       btn.addEventListener('click', () => {
         state.deckTheme = btn.getAttribute('data-deck-theme') || 'classic';
+        saveState();
+        applySettings();
+      });
+    });
+
+    cardsOptions.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.showCards = btn.getAttribute('data-show-cards') === 'true';
         saveState();
         applySettings();
       });

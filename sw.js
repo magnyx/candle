@@ -1,5 +1,5 @@
 /* Candle PWA service worker - offline-first */
-const CACHE_NAME = 'candle-session-v18';
+const CACHE_NAME = 'candle-session-v25';
 const APP_SHELL = [
   './',
   './index.html',
