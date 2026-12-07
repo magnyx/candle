@@ -433,6 +433,19 @@ input {
 .altar-spot:active {
   transform: translateY(0px) scale(0.98);
 }
+.altar-spot.has-crystal {
+  border-color: transparent;
+  background: transparent;
+  min-height: 90px;
+}
+.altar-spot.has-crystal:hover,
+.altar-spot.has-crystal:active {
+  border-color: transparent;
+  background: transparent;
+}
+.altar-spot.has-crystal .altar-spot-label {
+  display: none;
+}
 
 .altar-spot-item {
   font-size: 28px;
@@ -451,6 +464,116 @@ input {
   display: block;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)) saturate(1.05);
   border: 1px solid rgba(215, 179, 122, 0.25);
+}
+
+/* CSS 3D crystal diamond */
+.crystal-float {
+  width: 46px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: crystalBob 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 8px rgba(0,0,0,0.35));
+}
+.altar-spot.has-crystal .crystal-float {
+  width: 92px;
+  height: 96px;
+}
+.altar-spot.has-crystal .crystal-diamond {
+  transform: translateY(-2px) scale(2);
+}
+.altar-spot.has-crystal .crystal-shadow {
+  width: 44px;
+  height: 10px;
+  bottom: 6px;
+}
+.crystal-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 22px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--cd-glow, rgba(120,180,255,0.35)), rgba(0,0,0,0) 70%);
+  filter: blur(1px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.crystal-diamond {
+  width: 0;
+  height: 0;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateY(-2px);
+}
+.cd-rotor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-18deg) rotateY(0deg);
+  animation: crystalSpin 16s linear infinite;
+}
+.cd-face {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  transform-origin: 50% 100%;
+}
+.cd-face.top {
+  border-bottom: 18px solid var(--cd-base);
+  left: -10px;
+  top: -18px;
+  transform-origin: 50% 100%;
+}
+.cd-face.bottom {
+  border-bottom: 26px solid var(--cd-dark);
+  left: -10px;
+  top: 0;
+  transform-origin: 50% 0%;
+}
+
+/* top crown (8 faces) */
+.cd-face.top.f1 { transform: rotateY(0deg)   translateZ(12px) rotateX(28deg); border-bottom-color: var(--cd-light); }
+.cd-face.top.f2 { transform: rotateY(45deg)  translateZ(12px) rotateX(28deg); border-bottom-color: var(--cd-base); }
+.cd-face.top.f3 { transform: rotateY(90deg)  translateZ(12px) rotateX(28deg); border-bottom-color: color-mix(in srgb, var(--cd-light) 70%, var(--cd-base)); }
+.cd-face.top.f4 { transform: rotateY(135deg) translateZ(12px) rotateX(28deg); border-bottom-color: var(--cd-base); }
+.cd-face.top.f5 { transform: rotateY(180deg) translateZ(12px) rotateX(28deg); border-bottom-color: color-mix(in srgb, var(--cd-dark) 25%, var(--cd-base)); }
+.cd-face.top.f6 { transform: rotateY(225deg) translateZ(12px) rotateX(28deg); border-bottom-color: var(--cd-base); }
+.cd-face.top.f7 { transform: rotateY(270deg) translateZ(12px) rotateX(28deg); border-bottom-color: color-mix(in srgb, var(--cd-light) 55%, var(--cd-base)); }
+.cd-face.top.f8 { transform: rotateY(315deg) translateZ(12px) rotateX(28deg); border-bottom-color: var(--cd-base); }
+
+/* bottom pavilion (8 faces) */
+.cd-face.bottom.f1 { transform: rotateY(0deg)   translateZ(12px) rotateX(-32deg); border-bottom-color: var(--cd-dark); }
+.cd-face.bottom.f2 { transform: rotateY(45deg)  translateZ(12px) rotateX(-32deg); border-bottom-color: color-mix(in srgb, var(--cd-dark) 75%, var(--cd-base)); }
+.cd-face.bottom.f3 { transform: rotateY(90deg)  translateZ(12px) rotateX(-32deg); border-bottom-color: var(--cd-base); }
+.cd-face.bottom.f4 { transform: rotateY(135deg) translateZ(12px) rotateX(-32deg); border-bottom-color: color-mix(in srgb, var(--cd-dark) 82%, black); }
+.cd-face.bottom.f5 { transform: rotateY(180deg) translateZ(12px) rotateX(-32deg); border-bottom-color: color-mix(in srgb, var(--cd-dark) 70%, var(--cd-base)); }
+.cd-face.bottom.f6 { transform: rotateY(225deg) translateZ(12px) rotateX(-32deg); border-bottom-color: var(--cd-dark); }
+.cd-face.bottom.f7 { transform: rotateY(270deg) translateZ(12px) rotateX(-32deg); border-bottom-color: color-mix(in srgb, var(--cd-base) 70%, var(--cd-dark)); }
+.cd-face.bottom.f8 { transform: rotateY(315deg) translateZ(12px) rotateX(-32deg); border-bottom-color: color-mix(in srgb, var(--cd-dark) 85%, black); }
+
+/* clear crystal tweaks */
+.crystal-float.is-clear .cd-face.top,
+.crystal-float.is-clear .cd-face.bottom {
+  opacity: 0.55;
+}
+.crystal-float.is-clear .crystal-diamond {
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.25));
+}
+
+@keyframes crystalBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes crystalSpin {
+  from { transform: rotateX(-18deg) rotateY(0deg); }
+  to   { transform: rotateX(-18deg) rotateY(360deg); }
 }
 .altar-spot-label {
   font-size: 11px;

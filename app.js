@@ -26,13 +26,31 @@
     { numeral: 'XIX',  symbol: '☀',  name: 'The Sun',            meaning: 'Warmth and clarity are coming.' }
   ];
 
+  const CRYSTAL_COLORS = {
+    'deep-blue':   { label: 'deep blue',   base: '#1f6fbf', light: '#7fd0ff', dark: '#0f3f78', glow: 'rgba(80,160,255,0.45)' },
+    'light-blue':  { label: 'light blue',  base: '#7fc8f2', light: '#d8f3ff', dark: '#3a8fbe', glow: 'rgba(140,220,255,0.45)' },
+    'green':       { label: 'green',       base: '#4fae72', light: '#b9f0c9', dark: '#1f6a42', glow: 'rgba(120,220,150,0.40)' },
+    'yellow':      { label: 'yellow',      base: '#e6c35a', light: '#fff3b0', dark: '#9a7518', glow: 'rgba(255,225,120,0.42)' },
+    'red':         { label: 'red',         base: '#d45a5a', light: '#ffc0c0', dark: '#8a1f2a', glow: 'rgba(255,120,120,0.40)' },
+    'pink':        { label: 'pink',        base: '#e48ab8', light: '#ffd6ea', dark: '#a84a78', glow: 'rgba(255,160,210,0.42)' },
+    'orange':      { label: 'orange',      base: '#e39a4a', light: '#ffd8a8', dark: '#a85a18', glow: 'rgba(255,170,90,0.42)' },
+    'clear':       { label: 'clear',       base: '#dfe8ee', light: '#ffffff', dark: '#9aaab5', glow: 'rgba(230,245,255,0.35)' }
+  };
+
   const ALTAR_ITEMS = [
-    { item: '🔮', label: 'crystal', image: './images/diamante-azul-2.jpg' },
+    { type: 'crystal', color: 'deep-blue' },
     { item: '🪔', label: 'incense' },
     { item: '🌿', label: 'herbs' },
     { item: '🖤', label: 'obsidian' },
     { item: '🕯️', label: 'taper' },
     { item: '☽',  label: 'moon' },
+    { type: 'crystal', color: 'light-blue' },
+    { type: 'crystal', color: 'green' },
+    { type: 'crystal', color: 'yellow' },
+    { type: 'crystal', color: 'red' },
+    { type: 'crystal', color: 'pink' },
+    { type: 'crystal', color: 'orange' },
+    { type: 'crystal', color: 'clear' },
     { item: '',   label: 'empty' }
   ];
 
@@ -398,21 +416,48 @@
   }
 
   // --- Altar spots ---
+  function diamondHTML(colorKey) {
+    const c = CRYSTAL_COLORS[colorKey] || CRYSTAL_COLORS['deep-blue'];
+    const style = '--cd-base:' + c.base + ';--cd-light:' + c.light + ';--cd-dark:' + c.dark + ';--cd-glow:' + c.glow + ';';
+    const top = [1,2,3,4,5,6,7,8].map(n => '<span class="cd-face top f' + n + '"></span>').join('');
+    const bottom = [1,2,3,4,5,6,7,8].map(n => '<span class="cd-face bottom f' + n + '"></span>').join('');
+    const clearClass = colorKey === 'clear' ? ' is-clear' : '';
+    return '<span class="crystal-float' + clearClass + '" style="' + style + '" aria-hidden="true">' +
+      '<span class="crystal-diamond">' +
+        '<span class="cd-rotor">' + top + bottom + '</span>' +
+      '</span>' +
+      '<span class="crystal-shadow"></span>' +
+    '</span>';
+  }
+
+  function getAltarLabel(item) {
+    if (item.type === 'crystal') {
+      const c = CRYSTAL_COLORS[item.color];
+      return c ? c.label : 'crystal';
+    }
+    return item.label || 'item';
+  }
+
   function renderSpots() {
     altarSpots.forEach((spotEl, i) => {
       const idx = (typeof state.spots[i] === 'number') ? state.spots[i] : (i === 0 ? 0 : 1);
       const item = ALTAR_ITEMS[idx] || ALTAR_ITEMS[0];
       const itemEl = document.getElementById('spotItem' + i);
       const labelEl = document.getElementById('spotLabel' + i);
+      const label = getAltarLabel(item);
+      const isCrystal = item.type === 'crystal';
+      spotEl.classList.toggle('has-crystal', isCrystal);
       if (itemEl) {
-        if (item.image) {
-          itemEl.innerHTML = '<img class="altar-spot-img" src="' + item.image + '" alt="' + item.label + '">';
+        if (isCrystal) {
+          itemEl.innerHTML = diamondHTML(item.color);
+        } else if (item.image) {
+          itemEl.innerHTML = '<img class="altar-spot-img" src="' + item.image + '" alt="' + label + '">';
         } else {
           itemEl.textContent = item.item || '·';
         }
       }
-      if (labelEl) labelEl.textContent = item.label;
-      spotEl.setAttribute('aria-label', (i === 0 ? 'Left' : 'Right') + ' altar spot: ' + item.label + '. Tap to change.');
+      if (labelEl) labelEl.textContent = isCrystal ? '' : label;
+      spotEl.setAttribute('aria-label', (i === 0 ? 'Left' : 'Right') + ' altar spot: ' + label + '. Tap to change.');
     });
   }
 
