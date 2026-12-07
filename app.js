@@ -101,6 +101,7 @@
     { text: 'I am rooted, but I flow.', source: 'Virginia Woolf' },
     { text: 'And now that you don’t have to be perfect, you can be good.', source: 'John Steinbeck' }
   ];
+  const focusToggle = document.getElementById('focusToggle');
   const configBtn = document.getElementById('configBtn');
   const configPanel = document.getElementById('configPanel');
   const configBackdrop = document.getElementById('configBackdrop');
@@ -824,6 +825,21 @@
     bookQuoteSource.textContent = '— ' + item.source;
   }
 
+  function setFocusMode(on) {
+    document.documentElement.setAttribute('data-focus-mode', on ? 'true' : 'false');
+    if (focusToggle) {
+      focusToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+      focusToggle.setAttribute('aria-label', on ? 'Show overlay' : 'Hide overlay');
+      focusToggle.title = on ? 'Show overlay' : 'Hide overlay';
+    }
+    if (on) {
+      closeConfig();
+      closePanel(bookPanel);
+      closePanel(cardsPanel);
+      closeCardFocus();
+    }
+  }
+
   function bindEvents() {
     mainBtn.addEventListener('click', handleMainAction);
     resetBtn.addEventListener('click', handleReset);
@@ -836,6 +852,13 @@
         }
       });
     });
+
+    if (focusToggle) {
+      focusToggle.addEventListener('click', () => {
+        const on = document.documentElement.getAttribute('data-focus-mode') === 'true';
+        setFocusMode(!on);
+      });
+    }
 
     configBtn.addEventListener('click', toggleConfig);
     configClose.addEventListener('click', closeConfig);

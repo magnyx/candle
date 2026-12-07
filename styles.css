@@ -29,6 +29,40 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Focus/overlay toggle */
+.focus-toggle {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(215, 179, 122, 0.18);
+  background: rgba(28, 22, 27, 0.35);
+  color: #d8ccb8;
+  opacity: 0;
+  transition: opacity 0.25s ease, background-color 0.2s ease;
+  z-index: 80;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.focus-toggle:hover,
+.focus-toggle:focus-visible,
+.focus-toggle:active {
+  opacity: 0.85;
+}
+.focus-toggle:focus-visible {
+  outline: 2px solid rgba(215, 179, 122, 0.35);
+  outline-offset: 2px;
+}
+.focus-toggle-icon {
+  display: block;
+  pointer-events: none;
+}
+
 body {
   margin: 0;
   min-height: 100%;
@@ -1580,4 +1614,47 @@ html[data-theme="obscure"] body { /* default */ }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ============ Focus mode ============ */
+.focus-star { opacity: 0; transition: opacity 0.6s ease; }
+html[data-focus-mode="true"] .focus-star { opacity: 0.95; }
+html[data-focus-mode="true"] .star { background: #fff8dc; box-shadow: 0 0 8px 2px rgba(255, 245, 200, 0.55); }
+html[data-focus-mode="true"] .star.soft { background: #efe2b8; opacity: 1; }
+
+html[data-focus-mode="true"] .eyebrow,
+html[data-focus-mode="true"] .intention-label,
+html[data-focus-mode="true"] .time,
+html[data-focus-mode="true"] .status,
+html[data-focus-mode="true"] .actions,
+html[data-focus-mode="true"] .config-btn,
+html[data-focus-mode="true"] .side-tools,
+html[data-focus-mode="true"] .hint {
+  display: none !important;
+}
+
+html[data-focus-mode="true"] .header {
+  margin-bottom: 0;
+}
+html[data-focus-mode="true"] .intention-wrap {
+  margin-top: 8px;
+}
+html[data-focus-mode="true"] .intention-input {
+  border-bottom-color: transparent;
+  background: transparent;
+}
+html[data-focus-mode="true"] .app {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+}
+html[data-focus-mode="true"] .focus-toggle {
+  opacity: 0;
+}
+html[data-focus-mode="true"] .focus-toggle:hover,
+html[data-focus-mode="true"] .focus-toggle:focus-visible,
+html[data-focus-mode="true"] .focus-toggle:active {
+  opacity: 0.85;
+}
+html[data-focus-mode="true"] .tool-panel,
+html[data-focus-mode="true"] .card-focus {
+  display: none !important;
 }
